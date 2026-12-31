@@ -1,3 +1,9 @@
+nvidia-settings-sync (1.1.0-4) resolute; urgency=medium
+
+  * Use debhelper-compat 12 so the package builds on Ubuntu 20.04 (focal).
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Thu, 31 Dec 2026 00:20:00 -0300
+
 nvidia-settings-sync (1.1.0-3) resolute; urgency=medium
 
   * Clear ShellCheck findings so CI and package checks pass on a clean builder.
