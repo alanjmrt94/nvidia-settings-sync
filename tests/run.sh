@@ -105,7 +105,8 @@ assert_grep "help lists version" "--version" env UI_LANG=en "$BIN" --help
 assert_grep "help ES" "Uso:" env UI_LANG=es "$BIN" help
 assert_grep "help lists sudo-enable" "sudo-enable" env UI_LANG=en "$BIN" --help
 assert_grep "help lists cleanup" "cleanup" env UI_LANG=en "$BIN" --help
-assert_fail "sudo-enable without root" "$BIN" sudo-enable
+# No invocar el CLI sudo-enable: si hay timestamp de sudo, eleva y activa el modo sin clave.
+assert_fail "enable_nopasswd_root without root" bash -c 'source "$1"; enable_nopasswd_root >/dev/null' _ "$BIN"
 assert_fail "sudo-check without root" "$BIN" sudo-check
 assert_fail "unknown option" "$BIN" --foo
 assert_fail "prefix /usr via env" env NVIDIA_SETTINGS_SYNC_PREFIX=/usr "$BIN" sync --dry-run
