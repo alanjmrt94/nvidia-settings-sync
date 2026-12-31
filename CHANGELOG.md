@@ -4,6 +4,7 @@
 
 - Primera publicación en GitHub y en el PPA `ubuntu-tools`.
 - Incluye la 1.0.0 estable y lo posterior: limpieza de wrapper/`.so`, sudo sin contraseña opt-in y comandos `autostart-enable`, `sudo-enable`, `sudo-disable` y `cleanup`.
+- Los tests del paquete no dependen de que `nvidia-settings` esté instalado, y no activan el autostart si hay sudo sin contraseña.
 
 ## 1.0.0 — 2026-12-30
 

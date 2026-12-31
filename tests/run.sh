@@ -74,7 +74,13 @@ fi
 
 assert_ok "--version" "$BIN" --version
 assert_ok "bash -n script" bash -n "$BIN"
-assert_ok "settings_bin" bash -c 'source "$1"; settings_bin >/dev/null' _ "$BIN"
+# En CI/PPA puede no haber nvidia-settings; la función tiene que devolver 0 o 1, sin abortar.
+settings_bin_rc=0
+bash -c 'source "$1"; settings_bin >/dev/null' _ "$BIN" || settings_bin_rc=$?
+if [[ "$settings_bin_rc" -ne 0 && "$settings_bin_rc" -ne 1 ]]; then
+  echo "FAIL: settings_bin exit $settings_bin_rc" >&2
+  fail=1
+fi
 lib_tmp="$(mktemp -d)"
 mkdir -p "$lib_tmp/lib"
 touch "$lib_tmp/lib/libnvidia-gtk3.so.620.73.04" "$lib_tmp/lib/libnvidia-gtk3.so.620.85.02"
@@ -135,7 +141,9 @@ if ! NVIDIA_SETTINGS_SYNC_AUTOSTART_DIR="$auto_tmp" bash -c 'source "$1"; autost
   fail=1
 fi
 rm -rf "$auto_tmp"
-assert_fail "autostart-enable without root" "$BIN" autostart-enable
+if [[ "$(id -u)" -ne 0 ]] && ! sudo -n true >/dev/null 2>&1; then
+  assert_fail "autostart-enable without root" "$BIN" autostart-enable
+fi
 missing_fn="$(bash -c 'source "$1"; missing_build_summary' _ "$BIN")"
 # En este host de desarrollo pueden faltar pkgs; la función tiene que devolver texto o vacío, sin abortar.
 [[ "$missing_fn" == *[[:cntrl:]]* ]] && { echo "FAIL: missing_build_summary control chars" >&2; fail=1; }

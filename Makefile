@@ -1,7 +1,7 @@
 PACKAGE_NAME = nvidia-settings-sync
 VERSION := $(shell cat VERSION 2>/dev/null || echo 1.1.0)
 DEB_UPSTREAM := $(patsubst %-beta,%,$(VERSION))
-DEB_VERSION = 1
+DEB_VERSION = 2
 FULL_VERSION = $(DEB_UPSTREAM)-$(DEB_VERSION)
 
 # PPA / firma. Opcional: export SHARED_KEYS=/path/to/local-keys-dir
