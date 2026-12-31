@@ -7,7 +7,7 @@ if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
   rm -f /usr/local/share/nvidia-settings-sync/sudo-nopasswd
   rm -f /usr/local/libexec/nvidia-settings-sync
   rm -f /usr/local/libexec/VERSION
-  getent passwd | while IFS=: read -r user x uid gid gecos home shell; do
+  getent passwd | while IFS=: read -r _ _ uid _ _ home _; do
     [ "$uid" -ge 1000 ] || continue
     desk="${home}/.config/autostart/nvidia-settings-sync.desktop"
     [ -f "$desk" ] || continue

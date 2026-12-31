@@ -114,24 +114,48 @@ hint_en="$(UI_LANG=en bash -c 'source "$1"; t hint_install' _ "$BIN")"
 hint_es="$(UI_LANG=es bash -c 'source "$1"; t hint_install' _ "$BIN")"
 more_en="$(UI_LANG=en bash -c 'source "$1"; t more_hint' _ "$BIN")"
 more_es="$(UI_LANG=es bash -c 'source "$1"; t more_hint' _ "$BIN")"
-[[ "$hint_en" == "[Y/n/m]" ]] || { echo "FAIL: EN install hint should default to Y" >&2; fail=1; }
-[[ "$hint_es" == "[S/n/m]" ]] || { echo "FAIL: ES install hint should default to S" >&2; fail=1; }
-[[ "$more_en" == "m = show more" ]] || { echo "FAIL: EN more hint" >&2; fail=1; }
-[[ "$more_es" == "m = ver más" ]] || { echo "FAIL: ES more hint" >&2; fail=1; }
+[[ "$hint_en" == "[Y/n/m]" ]] || {
+  echo "FAIL: EN install hint should default to Y" >&2
+  fail=1
+}
+[[ "$hint_es" == "[S/n/m]" ]] || {
+  echo "FAIL: ES install hint should default to S" >&2
+  fail=1
+}
+[[ "$more_en" == "m = show more" ]] || {
+  echo "FAIL: EN more hint" >&2
+  fail=1
+}
+[[ "$more_es" == "m = ver más" ]] || {
+  echo "FAIL: ES more hint" >&2
+  fail=1
+}
 auto_hint_en="$(UI_LANG=en bash -c 'source "$1"; t hint_autostart' _ "$BIN")"
 auto_hint_es="$(UI_LANG=es bash -c 'source "$1"; t hint_autostart' _ "$BIN")"
-[[ "$auto_hint_en" == "[Y/n]" ]] || { echo "FAIL: EN autostart hint should default to Y" >&2; fail=1; }
-[[ "$auto_hint_es" == "[S/n]" ]] || { echo "FAIL: ES autostart hint should default to S" >&2; fail=1; }
+[[ "$auto_hint_en" == "[Y/n]" ]] || {
+  echo "FAIL: EN autostart hint should default to Y" >&2
+  fail=1
+}
+[[ "$auto_hint_es" == "[S/n]" ]] || {
+  echo "FAIL: ES autostart hint should default to S" >&2
+  fail=1
+}
 
 gtk_tmp="$(mktemp -d)"
 mkdir -p "$gtk_tmp/gtk3"
 touch "$gtk_tmp/libnvidia-gtk3.so"
 found="$(bash -c 'source "$1"; find_built_artifact "$2" libnvidia-gtk3.so gtk3' _ "$BIN" "$gtk_tmp")"
-[[ "$found" == "$gtk_tmp/libnvidia-gtk3.so" ]] || { echo "FAIL: find GTK lib in build dir root" >&2; fail=1; }
+[[ "$found" == "$gtk_tmp/libnvidia-gtk3.so" ]] || {
+  echo "FAIL: find GTK lib in build dir root" >&2
+  fail=1
+}
 rm -f "$gtk_tmp/libnvidia-gtk3.so"
 touch "$gtk_tmp/gtk3/libnvidia-gtk3.so"
 found="$(bash -c 'source "$1"; find_built_artifact "$2" libnvidia-gtk3.so gtk3' _ "$BIN" "$gtk_tmp")"
-[[ "$found" == "$gtk_tmp/gtk3/libnvidia-gtk3.so" ]] || { echo "FAIL: find GTK lib in gtk3 subdir" >&2; fail=1; }
+[[ "$found" == "$gtk_tmp/gtk3/libnvidia-gtk3.so" ]] || {
+  echo "FAIL: find GTK lib in gtk3 subdir" >&2
+  fail=1
+}
 rm -rf "$gtk_tmp"
 
 auto_tmp="$(mktemp -d)"
@@ -147,7 +171,10 @@ if [[ "$(id -u)" -ne 0 ]] && ! sudo -n true >/dev/null 2>&1; then
 fi
 missing_fn="$(bash -c 'source "$1"; missing_build_summary' _ "$BIN")"
 # En este host de desarrollo pueden faltar pkgs; la función tiene que devolver texto o vacío, sin abortar.
-[[ "$missing_fn" == *[[:cntrl:]]* ]] && { echo "FAIL: missing_build_summary control chars" >&2; fail=1; }
+[[ "$missing_fn" == *[[:cntrl:]]* ]] && {
+  echo "FAIL: missing_build_summary control chars" >&2
+  fail=1
+}
 
 drv="$("$BIN" status | awk '/^driver cargado:|^loaded driver:/{print $NF}')"
 if [[ "$drv" =~ ^[0-9]+\.[0-9] ]]; then
@@ -184,9 +211,16 @@ if [[ "$(id -u)" -ne 0 && "$drv" =~ ^[0-9]+\.[0-9] ]]; then
   setver="$("$BIN" status | awk '/^nvidia-settings:/{print $NF}')"
   target="$("$BIN" status | awk '/^driver instalado:|^installed driver:/{print $NF}')"
   if [[ -n "$setver" && -n "$target" && "$setver" == "$target" ]]; then
-    [[ "$rc" -eq 0 ]] || { echo "FAIL: --apply when settings match target should exit 0" >&2; fail=1; }
+    [[ "$rc" -eq 0 ]] || {
+      echo "FAIL: --apply when settings match target should exit 0" >&2
+      fail=1
+    }
   else
-    [[ "$rc" -ne 0 ]] || { echo "FAIL: --apply without root should fail" >&2; echo "$out" >&2; fail=1; }
+    [[ "$rc" -ne 0 ]] || {
+      echo "FAIL: --apply without root should fail" >&2
+      echo "$out" >&2
+      fail=1
+    }
   fi
 fi
 

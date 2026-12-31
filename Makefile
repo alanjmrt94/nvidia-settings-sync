@@ -1,7 +1,7 @@
 PACKAGE_NAME = nvidia-settings-sync
 VERSION := $(shell cat VERSION 2>/dev/null || echo 1.1.0)
 DEB_UPSTREAM := $(patsubst %-beta,%,$(VERSION))
-DEB_VERSION = 4
+DEB_VERSION = 5
 FULL_VERSION = $(DEB_UPSTREAM)-$(DEB_VERSION)
 
 # PPA / firma. Opcional: export SHARED_KEYS=/path/to/local-keys-dir
@@ -16,7 +16,7 @@ DESTDIR ?=
 PARENT_DIR = ..
 
 # Series publicables en Launchpad PPA (plucky/questing obsolete para upload).
-PPA_SERIES ?= focal jammy noble resolute
+PPA_SERIES ?= focal jammy noble resolute stonking
 
 .PHONY: help check test install uninstall install-system \
 	clean clean-build deb deb-src sign upload ppa-release ppa-series ppa-series-upload \
@@ -66,7 +66,7 @@ install-system:
 		> $(DESTDIR)$(PREFIX)/share/man/es/man1/nvidia-settings-sync.1
 	chmod 644 $(DESTDIR)$(PREFIX)/share/man/man1/nvidia-settings-sync.1 \
 		$(DESTDIR)$(PREFIX)/share/man/es/man1/nvidia-settings-sync.1
-	install -m 644 README.md README-es.md LICENSE CHANGELOG.md \
+	install -m 644 README.md README-es.md LICENSE CHANGELOG.md CHANGELOG-es.md \
 		$(DESTDIR)$(PREFIX)/share/doc/$(PACKAGE_NAME)/
 	@if [ "$(PREFIX)" = "/usr" ]; then \
 		install -d $(DESTDIR)/etc/apt/apt.conf.d; \

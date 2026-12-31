@@ -2,7 +2,7 @@ Source: nvidia-settings-sync
 Section: utils
 Priority: optional
 Maintainer: alanjmrt94 <alanjmartinez94@gmail.com>
-Build-Depends: debhelper-compat (= 12), make, man-db
+Build-Depends: debhelper-compat (= 13), make, man-db
 Standards-Version: 4.6.2
 Homepage: https://github.com/alanjmrt94/nvidia-settings-sync
 Rules-Requires-Root: no

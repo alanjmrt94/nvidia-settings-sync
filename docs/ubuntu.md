@@ -2,7 +2,7 @@
 
 No empaquetar como `nvidia-settings`. Ese nombre ya lo usa el archivo de Ubuntu.
 
-Instalación publicada: `sudo add-apt-repository ppa:alanjmrt94/ubuntu-tools` y `sudo apt install nvidia-settings-sync`. Series de upload: `focal`, `jammy`, `noble`, `resolute`.
+Instalación publicada: `sudo add-apt-repository ppa:alanjmrt94/ubuntu-tools` y `sudo apt install nvidia-settings-sync`. Series de upload: `focal`, `jammy`, `noble`, `resolute`. El empaquetado local siguiente suma `stonking`; Focal usa `debhelper-compat` 12 y el resto 13. Todavía no subido.
 
 `--apply` instala en `/usr/local` (o `NVIDIA_SETTINGS_SYNC_PREFIX`): el binario real en `libexec`, un wrapper en `bin` que fuerza XWayland, y las `.so` GTK/Wayland del mismo build.
 

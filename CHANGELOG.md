@@ -1,87 +1,91 @@
 # Changelog
 
+Spanish notes: [CHANGELOG-es.md](CHANGELOG-es.md).
+
 ## 1.1.0 — 2026-12-30
 
-- Primera publicación en GitHub y en el PPA `ubuntu-tools`.
-- Incluye la 1.0.0 estable y lo posterior: limpieza de wrapper/`.so`, sudo sin contraseña opt-in y comandos `autostart-enable`, `sudo-enable`, `sudo-disable` y `cleanup`.
-- Los tests del paquete no dependen de que `nvidia-settings` esté instalado, y no activan el autostart si hay sudo sin contraseña.
-- ShellCheck queda limpio para CI y para el build del paquete.
-- El paquete usa debhelper-compat 12 para poder construirse también en Ubuntu 20.04.
+- First publication on GitHub and on the `ubuntu-tools` PPA.
+- Includes stable 1.0.0 and later work: wrapper/`.so` cleanup, opt-in passwordless sudo, and the `autostart-enable`, `sudo-enable`, `sudo-disable` and `cleanup` commands.
+- Package tests do not depend on `nvidia-settings` being installed, and they do not enable autostart if passwordless sudo is available.
+- ShellCheck is clean for CI and for the package build.
+- The package uses debhelper-compat 12 so it can also build on Ubuntu 20.04.
+- Next local packaging: compat 13 by default, 12 only on Focal, and the `stonking` series (`1.1.0-5`). Not uploaded yet.
+- Release notes: English in `CHANGELOG.md`, Spanish in `CHANGELOG-es.md`.
 
 ## 1.0.0 — 2026-12-30
 
-- Primera versión estable.
-- Si nvidia-settings ya está alineado, no pregunta si mostrar más detalle.
-- Siempre valida el autostart: si es válido cierra; si falta o está viejo, pregunta. El default es sí.
-- Prefiere `/usr/local/bin/nvidia-settings`, avisa si `~/.local/bin` lo tapa, y muestra reinicio/NVML en el resumen.
-- Caché del tarball, lock, limpia `.so` viejas, hook apt tras update del driver y aviso de escritorio.
-- Tras actualizar el paquete, se refresca el helper de autostart si ya estaba activo. `postrm` saca hook, sudoers, helper y desktop.
-- El wrapper de `~/.local/bin` se quita solo. Las `.so` viejas se preguntan; si falta reiniciar, se revalidan al inicio y recién ahí se borran.
-- Al configurar el autostart se pregunta si permitir sudo sin contraseña. Se puede activar con `--nopasswd` o `sudo-enable` (pide y valida la clave). Si no, siempre se pide sudo. Comandos: `autostart-enable`, `sudo-enable`, `sudo-disable`, `cleanup`.
+- First stable version.
+- If nvidia-settings is already aligned, do not ask whether to show more detail.
+- Always validate autostart: if it is valid, close; if it is missing or stale, ask. Default is yes.
+- Prefer `/usr/local/bin/nvidia-settings`, warn if `~/.local/bin` shadows it, and show reboot/NVML in the summary.
+- Tarball cache, lock, clean old `.so` files, apt hook after a driver update, and a desktop notice.
+- After a package update, refresh the autostart helper if it was already enabled. `postrm` removes hook, sudoers, helper and desktop file.
+- The `~/.local/bin` wrapper is removed on its own. Old `.so` files are asked about; if a reboot is still needed, they are revalidated at login and only then deleted.
+- When configuring autostart, ask whether to allow passwordless sudo. It can be enabled with `--nopasswd` or `sudo-enable` (asks for and checks the password). Otherwise sudo is always requested. Commands: `autostart-enable`, `sudo-enable`, `sudo-disable`, `cleanup`.
 
 ## 0.4.2-beta — 2026-12-30
 
-- La descarga muestra una barra de progreso y el checksum como `Checksum OK`.
-- El cierre imprime `Listo`/`Done` en negrita. El prompt de autostart queda más corto.
-- El script se parsea entero al arrancar, para no romper si el archivo cambia durante la compilación.
+- The download shows a progress bar and the checksum as `Checksum OK`.
+- The close-out prints bold `Listo`/`Done`. The autostart prompt is shorter.
+- The script is parsed in full at startup, so it does not break if the file changes during the build.
 
 ## 0.4.1-beta — 2026-12-30
 
-- La compilación solo muestra errores. Si falla y no instala, resume lo faltante o no encontrado.
-- Al iniciar, el resumen avisa si faltan herramientas para ejecutarse.
-- `--apply` instala las dependencias de compilación que falten. El paquete Debian las declara en Depends.
+- The build only shows errors. If it fails and does not install, it summarizes what is missing or not found.
+- At startup, the summary warns if tools required to run are missing.
+- `--apply` installs missing build dependencies. The Debian package declares them in Depends.
 
 ## 0.4.0-beta — 2026-12-30
 
-- Al terminar, pregunta si agregar al autostart: al inicio valida y, si hace falta, aplica la actualización sin preguntar.
-- Busca las bibliotecas GTK tanto en `_out/<arch>/` como en el subdirectorio `gtk3/` o `gtk2/`.
+- At the end, ask whether to add autostart: at login it validates and, if needed, applies the update without asking.
+- Look for GTK libraries in both `_out/<arch>/` and the `gtk3/` or `gtk2/` subdirectory.
 
 ## 0.3.2-beta — 2026-12-30
 
-- El estado compacto lista paquete, driver instalado (en negrita) y después el driver cargado.
-- El prompt de instalación tiene default sí/yes (`[S/n/m]` / `[Y/n/m]`) y aclara que `m` muestra más detalle.
-- Al confirmar, pide `sudo` para que se pueda ingresar la contraseña e instalar.
+- Compact status lists package, installed driver (bold) and then the loaded driver.
+- The install prompt defaults to yes (`[S/n/m]` / `[Y/n/m]`) and notes that `m` shows more detail.
+- On confirm, request `sudo` so the password can be entered and the install can proceed.
 
 ## 0.3.1-beta — 2026-12-30
 
-- Estado compacto: driver cargado, instalado, paquete y nvidia-settings.
-- `m` muestra el resto del detalle. Pregunta si instalar ya la versión nueva.
-- Colores: nvidia-settings alineado en verde, desalineado en rojo; driver cargado desfasado en amarillo.
+- Compact status: loaded driver, installed driver, package and nvidia-settings.
+- `m` shows the rest of the detail. Ask whether to install the new version now.
+- Colors: aligned nvidia-settings in green, misaligned in red; loaded driver mismatch in yellow.
 
 ## 0.3.0-beta — 2026-12-30
 
-- Distingue driver cargado, paquete instalado, módulo en disco y NVML.
-- Si hay desfase (paquete nuevo sin reinicio), avisa y propone `nvidia-settings` de la versión instalada.
-- Muestra el paquete recomendado por `ubuntu-drivers`.
+- Distinguishes loaded driver, installed package, on-disk module and NVML.
+- If there is a mismatch (new package without reboot), warn and propose `nvidia-settings` for the installed version.
+- Show the package recommended by `ubuntu-drivers`.
 
 ## 0.2.4 — 2026-12-30
 
-- `status` y `sync` muestran intro y versión, como el resto de las tools.
+- `status` and `sync` show intro and version, like the other tools.
 
 ## 0.2.3 — 2026-12-30
 
-- `--apply` instala el binario, las bibliotecas GTK/Wayland del mismo build y un wrapper XWayland.
-- La compilación corre como el usuario de `sudo`; root solo instala.
-- Prefijo limitado a `/usr/local`, `/opt/…` o `/tmp/…`. Descargas solo HTTPS. Respaldo de la instalación anterior.
-- `--dry-run` y `--version` como flags; las versiones `620.73.04` y `620.73.4` se consideran iguales.
+- `--apply` installs the binary, GTK/Wayland libraries from the same build, and an XWayland wrapper.
+- The build runs as the `sudo` user; root only installs.
+- Prefix limited to `/usr/local`, `/opt/…` or `/tmp/…`. HTTPS-only downloads. Backup of the previous install.
+- `--dry-run` and `--version` as flags; versions `620.73.04` and `620.73.4` are treated as equal.
 
 ## 0.2.2 — 2026-12-30
 
-- Si `nvidia-smi` falla (p. ej. mismatch NVML), lee la versión del módulo en `/proc/driver/nvidia/version`.
-- Los mensajes con `%s` conservan el valor (versión, prefijo, opción).
+- If `nvidia-smi` fails (for example an NVML mismatch), read the module version from `/proc/driver/nvidia/version`.
+- Messages with `%s` keep the value (version, prefix, option).
 
 ## 0.2.1 — 2026-12-29
 
-- Compara versiones normalizando `550.120` y `550.120.0`.
-- El directorio extraído se elige por nombre exacto; `find` queda de respaldo ordenado.
-- Prefijo de instalación: ruta absoluta, sin `..`.
-- `curl`, compilador y headers GTK pasan a Depends porque `--apply` los necesita.
+- Compare versions normalizing `550.120` and `550.120.0`.
+- The extracted directory is chosen by exact name; `find` remains a sorted fallback.
+- Install prefix: absolute path, no `..`.
+- `curl`, compiler and GTK headers move to Depends because `--apply` needs them.
 
 ## 0.2.0 — 2026-12-28
 
-- `status` y `sync` (dry-run por defecto).
-- `--apply`: descarga, verifica `.sha256sum` de NVIDIA, y recién entonces extrae, compila e instala.
+- `status` and `sync` (dry-run by default).
+- `--apply`: download, verify NVIDIA `.sha256sum`, and only then extract, build and install.
 
 ## 0.1.0 — 2026-12-24
 
-- Stub del proyecto. Sin lógica de sincronización.
+- Project stub. No sync logic.

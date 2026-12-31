@@ -25,7 +25,10 @@ detect_ui_lang() {
   local pref="${UI_LANG:-${NVIDIA_SETTINGS_SYNC_LANG:-auto}}"
   local raw part loc=""
   case "$pref" in
-    es|en) printf '%s\n' "$pref"; return 0 ;;
+  es | en)
+    printf '%s\n' "$pref"
+    return 0
+    ;;
   esac
   for raw in "${LANGUAGE:-}" "${LC_ALL:-}" "${LC_MESSAGES:-}" "${LANG:-}"; do
     part="${raw%%:*}"
@@ -52,7 +55,8 @@ t() {
   local key="$1"
   if [[ "$UI_LANG_RESOLVED" == "es" ]]; then
     case "$key" in
-      usage) cat <<EOF
+    usage)
+      cat <<EOF
 Uso: $SCRIPT_NAME [status|sync] [opciones]
 
   status          Muestra driver, nvidia-settings y origen (apt / local)
@@ -76,120 +80,121 @@ Opciones:
 Prefijo: NVIDIA_SETTINGS_SYNC_PREFIX (default: /usr/local)
 Idioma: UI_LANG=auto|es|en (default: auto, idioma del sistema)
 EOF
-        ;;
-      not_detected) printf 'no detectado' ;;
-      none) printf 'ninguno' ;;
-      yes) printf 'sí' ;;
-      no) printf 'no' ;;
-      confirm) printf 'Esto puede reemplazar nvidia-settings de Ubuntu. ¿Continuar?' ;;
-      hint_yes_no) printf '[s/N]' ;;
-      hint_autostart) printf '[S/n]' ;;
-      hint_nopasswd) printf '[s/N]' ;;
-      ask_install) printf '%s' '¿Instalar nvidia-settings %s ahora?' ;;
-      hint_install) printf '[S/n/m]' ;;
-      hint_more_only) printf '[m/N]' ;;
-      ask_more) printf '¿Ver más detalle?' ;;
-      more_hint) printf 'm = ver más' ;;
-      need_sudo_apply) printf 'Para instalar: sudo nvidia-settings-sync sync --apply' ;;
-      no_sudo) printf 'No está sudo; no se puede elevar para instalar.' ;;
-      asking_sudo) printf 'Se piden permisos de administrador para instalar.' ;;
-      more_title) printf 'Más detalle' ;;
-      cancelled) printf 'Cancelado.' ;;
-      no_driver) printf 'No hay driver NVIDIA detectado; no hay nada que alinear.' ;;
-      already) printf '%s' 'Ya está alineado con el driver objetivo %s.' ;;
-      reboot_needed) printf '%s' 'Hace falta reiniciar: el kernel corre %s y el paquete/módulo en disco es %s.' ;;
-      nvml_mismatch) printf '%s' 'nvidia-smi falla: NVML %s no coincide con el driver cargado %s.' ;;
-      target_installed) printf '%s' 'nvidia-settings se propone para %s (driver instalado).' ;;
-      recommended_pkg) printf '%s' 'ubuntu-drivers recomienda %s.' ;;
-      label_loaded) printf 'driver cargado:' ;;
-      label_installed) printf 'driver instalado:' ;;
-      label_pkgname) printf 'paquete driver:' ;;
-      label_disk) printf 'módulo en disco:' ;;
-      label_nvml) printf 'NVML:' ;;
-      label_recommended) printf 'recomendado:' ;;
-      label_target) printf 'objetivo:' ;;
-      bad_driver) printf '%s' 'Versión de driver inválida: %s' ;;
-      bad_prefix) printf '%s' 'Prefijo de instalación inseguro: %s' ;;
-      dry_run) printf 'dry-run: no se descarga ni se instala. Usá --apply para aplicar.' ;;
-      need_root) printf '%s' '--apply requiere root (sudo).' ;;
-      need_sudo_user) printf '%s' '--apply tiene que correr con sudo desde un usuario, no como root directo.' ;;
-      no_checksum) printf 'No se pudo bajar el checksum NVIDIA; se aborta antes de extraer.' ;;
-      bad_checksum) printf 'El tarball NVIDIA no coincide con el sha256 publicado.' ;;
-      bad_checksum_name) printf 'El archivo de checksum NVIDIA no nombra el tarball esperado.' ;;
-      unsafe_tar) printf 'El tarball NVIDIA tiene una ruta o un enlace inseguro; se aborta.' ;;
-      extract_fail) printf 'No se extrajo el tarball.' ;;
-      bad_arch) printf '%s' 'Arquitectura no soportada: %s' ;;
-      no_built) printf '%s' 'No está el binario compilado: %s' ;;
-      no_gtk_lib) printf '%s' 'No está la biblioteca GTK compilada: %s' ;;
-      no_wayland_lib) printf '%s' 'No está la biblioteca Wayland compilada: %s' ;;
-      compiling) printf '%s' 'Compilando nvidia-settings %s…' ;;
-      downloading) printf '%s' 'Descargando nvidia-settings %s…' ;;
-      checking_checksum) printf 'Verificando checksum…' ;;
-      checksum_ok) printf 'Checksum OK' ;;
-      extracting) printf 'Extrayendo…' ;;
-      installing_deps) printf 'Instalando herramientas faltantes…' ;;
-      deps_install_fail) printf 'No se pudieron instalar las herramientas faltantes.' ;;
-      missing_tools_warn) printf '%s' 'Faltan herramientas para ejecutarse: %s' ;;
-      fail_build_summary) printf 'No se compiló ni se instaló. Faltantes o no encontrados:' ;;
-      label_tools) printf 'herramientas:' ;;
-      no_runuser) printf 'Falta runuser o sudo para compilar sin privilegios.' ;;
-      remove_pkg) printf 'Quitando el paquete Ubuntu nvidia-settings (el binario local ya responde la versión del driver).' ;;
-      keep_pkg) printf '%s' 'No se quita el paquete Ubuntu nvidia-settings: %s' ;;
-      keep_pkg_deps) printf 'No se quita el paquete Ubuntu nvidia-settings: hay otros paquetes que dependen de él.' ;;
-      done) printf '%s' 'Listo: nvidia-settings %s instalado.' ;;
-      ask_autostart) printf '¿Activar autostart para mantener nvidia-settings alineado al iniciar sesión?' ;;
-      ask_autostart_refresh) printf 'El autostart está incompleto o desactualizado. ¿Repararlo ahora?' ;;
-      autostart_on) printf 'Listo: autostart activado.' ;;
-      autostart_off) printf 'Listo: autostart desactivado.' ;;
-      autostart_need_disable_root) printf 'Desactivar el autostart requiere root (sudo).' ;;
-      label_autostart) printf 'autostart:' ;;
-      label_sudo) printf 'sudo auto:' ;;
-      stale) printf 'desactualizado' ;;
-      ask_nopasswd) printf '¿Permitir que nvidia-settings-sync use sudo sin pedir contraseña? Hace falta para aplicar solo al inicio. Si no, siempre se pide la clave.' ;;
-      nopasswd_on) printf 'Listo: sudo sin contraseña activado.' ;;
-      nopasswd_off) printf 'Listo: sudo vuelve a pedir contraseña.' ;;
-      nopasswd_need_root) printf 'Configurar sudo sin contraseña requiere root (sudo).' ;;
-      nopasswd_need_autostart) printf 'Primero activá el autostart; después se puede habilitar sudo sin contraseña.' ;;
-      asking_sudo_nopasswd) printf 'Se pide la contraseña de sudo para validar y activar sudo sin clave.' ;;
-      nopasswd_invalid) printf 'No se validó sudo; no se activó el modo sin contraseña.' ;;
-      autostart_login_need_passwd) printf 'El autostart no puede aplicar solo: sudo pide contraseña. Activá sudo-enable o corré la tool a mano.' ;;
-      leftover_libs) printf '%s' 'Aviso: quedan bibliotecas de otra versión en %s/lib.' ;;
-      leftover_libs_wait) printf 'Las bibliotecas viejas se borran al inicio, después de reiniciar.' ;;
-      leftover_libs_removed) printf 'Listo: se borraron las bibliotecas viejas.' ;;
-      ask_prune_libs) printf '¿Borrar las bibliotecas viejas de nvidia-settings?' ;;
-      asking_sudo_cleanup) printf 'Se piden permisos de administrador para borrar las bibliotecas viejas.' ;;
-      cleanup_need_root) printf 'Borrar las bibliotecas viejas requiere root (sudo).' ;;
-      path_shadow) printf '%s' 'Aviso: %s tapa a %s en el PATH.' ;;
-      locked) printf 'Ya hay otra instancia de nvidia-settings-sync en ejecución.' ;;
-      using_cache) printf '%s' 'Usando tarball en caché: %s' ;;
-      removed_local_wrapper) printf '%s' 'Se quitó el wrapper de usuario %s para usar /usr/local/bin/nvidia-settings.' ;;
-      notify_ok) printf '%s' 'nvidia-settings %s quedó alineado.' ;;
-      notify_fail) printf 'No se pudo alinear nvidia-settings al inicio.' ;;
-      autostart_need_root) printf 'Activar el autostart requiere root (sudo).' ;;
-      asking_sudo_autostart) printf 'Se piden permisos de administrador para activar el autostart.' ;;
-      autostart_bad_user) printf '%s' 'Usuario de autostart inválido: %s' ;;
-      autostart_no_visudo) printf 'Falta visudo para instalar la regla de sudo del autostart.' ;;
-      autostart_sudoers_bad) printf 'La regla de sudo del autostart no es válida; se aborta.' ;;
-      unknown) printf '%s' 'Opción desconocida: %s' ;;
-      two_cmds) printf 'Indicá un solo comando: status, sync o autostart.' ;;
-      curl_https) printf 'Solo se aceptan descargas HTTPS de NVIDIA.' ;;
-      prefix_ld) printf '%s' 'Aviso: el prefijo %s no es /usr/local; las bibliotecas pueden no estar en el linker.' ;;
-      backup_ok) printf '%s' 'Copia de respaldo: %s' ;;
-      restore_ok) printf 'Se restauró la instalación anterior.' ;;
-      label_driver) printf 'driver:' ;;
-      label_settings) printf 'nvidia-settings:' ;;
-      label_bin) printf 'binario:' ;;
-      label_pkg) printf 'paquete Ubuntu:' ;;
-      label_aligned) printf 'alineado:' ;;
-      intro_title) printf 'nvidia-settings-sync — alinea nvidia-settings con el driver' ;;
-      intro_version) printf '%s' 'Versión %s' ;;
-      intro_blurb) printf 'Compara paquete, driver instalado, driver cargado y nvidia-settings. sync es dry-run; --apply instala.' ;;
-      status_title) printf 'Estado actual' ;;
-      *) printf '%s' "$key" ;;
+      ;;
+    not_detected) printf 'no detectado' ;;
+    none) printf 'ninguno' ;;
+    yes) printf 'sí' ;;
+    no) printf 'no' ;;
+    confirm) printf 'Esto puede reemplazar nvidia-settings de Ubuntu. ¿Continuar?' ;;
+    hint_yes_no) printf '[s/N]' ;;
+    hint_autostart) printf '[S/n]' ;;
+    hint_nopasswd) printf '[s/N]' ;;
+    ask_install) printf '%s' '¿Instalar nvidia-settings %s ahora?' ;;
+    hint_install) printf '[S/n/m]' ;;
+    hint_more_only) printf '[m/N]' ;;
+    ask_more) printf '¿Ver más detalle?' ;;
+    more_hint) printf 'm = ver más' ;;
+    need_sudo_apply) printf 'Para instalar: sudo nvidia-settings-sync sync --apply' ;;
+    no_sudo) printf 'No está sudo; no se puede elevar para instalar.' ;;
+    asking_sudo) printf 'Se piden permisos de administrador para instalar.' ;;
+    more_title) printf 'Más detalle' ;;
+    cancelled) printf 'Cancelado.' ;;
+    no_driver) printf 'No hay driver NVIDIA detectado; no hay nada que alinear.' ;;
+    already) printf '%s' 'Ya está alineado con el driver objetivo %s.' ;;
+    reboot_needed) printf '%s' 'Hace falta reiniciar: el kernel corre %s y el paquete/módulo en disco es %s.' ;;
+    nvml_mismatch) printf '%s' 'nvidia-smi falla: NVML %s no coincide con el driver cargado %s.' ;;
+    target_installed) printf '%s' 'nvidia-settings se propone para %s (driver instalado).' ;;
+    recommended_pkg) printf '%s' 'ubuntu-drivers recomienda %s.' ;;
+    label_loaded) printf 'driver cargado:' ;;
+    label_installed) printf 'driver instalado:' ;;
+    label_pkgname) printf 'paquete driver:' ;;
+    label_disk) printf 'módulo en disco:' ;;
+    label_nvml) printf 'NVML:' ;;
+    label_recommended) printf 'recomendado:' ;;
+    label_target) printf 'objetivo:' ;;
+    bad_driver) printf '%s' 'Versión de driver inválida: %s' ;;
+    bad_prefix) printf '%s' 'Prefijo de instalación inseguro: %s' ;;
+    dry_run) printf 'dry-run: no se descarga ni se instala. Usá --apply para aplicar.' ;;
+    need_root) printf '%s' '--apply requiere root (sudo).' ;;
+    need_sudo_user) printf '%s' '--apply tiene que correr con sudo desde un usuario, no como root directo.' ;;
+    no_checksum) printf 'No se pudo bajar el checksum NVIDIA; se aborta antes de extraer.' ;;
+    bad_checksum) printf 'El tarball NVIDIA no coincide con el sha256 publicado.' ;;
+    bad_checksum_name) printf 'El archivo de checksum NVIDIA no nombra el tarball esperado.' ;;
+    unsafe_tar) printf 'El tarball NVIDIA tiene una ruta o un enlace inseguro; se aborta.' ;;
+    extract_fail) printf 'No se extrajo el tarball.' ;;
+    bad_arch) printf '%s' 'Arquitectura no soportada: %s' ;;
+    no_built) printf '%s' 'No está el binario compilado: %s' ;;
+    no_gtk_lib) printf '%s' 'No está la biblioteca GTK compilada: %s' ;;
+    no_wayland_lib) printf '%s' 'No está la biblioteca Wayland compilada: %s' ;;
+    compiling) printf '%s' 'Compilando nvidia-settings %s…' ;;
+    downloading) printf '%s' 'Descargando nvidia-settings %s…' ;;
+    checking_checksum) printf 'Verificando checksum…' ;;
+    checksum_ok) printf 'Checksum OK' ;;
+    extracting) printf 'Extrayendo…' ;;
+    installing_deps) printf 'Instalando herramientas faltantes…' ;;
+    deps_install_fail) printf 'No se pudieron instalar las herramientas faltantes.' ;;
+    missing_tools_warn) printf '%s' 'Faltan herramientas para ejecutarse: %s' ;;
+    fail_build_summary) printf 'No se compiló ni se instaló. Faltantes o no encontrados:' ;;
+    label_tools) printf 'herramientas:' ;;
+    no_runuser) printf 'Falta runuser o sudo para compilar sin privilegios.' ;;
+    remove_pkg) printf 'Quitando el paquete Ubuntu nvidia-settings (el binario local ya responde la versión del driver).' ;;
+    keep_pkg) printf '%s' 'No se quita el paquete Ubuntu nvidia-settings: %s' ;;
+    keep_pkg_deps) printf 'No se quita el paquete Ubuntu nvidia-settings: hay otros paquetes que dependen de él.' ;;
+    done) printf '%s' 'Listo: nvidia-settings %s instalado.' ;;
+    ask_autostart) printf '¿Activar autostart para mantener nvidia-settings alineado al iniciar sesión?' ;;
+    ask_autostart_refresh) printf 'El autostart está incompleto o desactualizado. ¿Repararlo ahora?' ;;
+    autostart_on) printf 'Listo: autostart activado.' ;;
+    autostart_off) printf 'Listo: autostart desactivado.' ;;
+    autostart_need_disable_root) printf 'Desactivar el autostart requiere root (sudo).' ;;
+    label_autostart) printf 'autostart:' ;;
+    label_sudo) printf 'sudo auto:' ;;
+    stale) printf 'desactualizado' ;;
+    ask_nopasswd) printf '¿Permitir que nvidia-settings-sync use sudo sin pedir contraseña? Hace falta para aplicar solo al inicio. Si no, siempre se pide la clave.' ;;
+    nopasswd_on) printf 'Listo: sudo sin contraseña activado.' ;;
+    nopasswd_off) printf 'Listo: sudo vuelve a pedir contraseña.' ;;
+    nopasswd_need_root) printf 'Configurar sudo sin contraseña requiere root (sudo).' ;;
+    nopasswd_need_autostart) printf 'Primero activá el autostart; después se puede habilitar sudo sin contraseña.' ;;
+    asking_sudo_nopasswd) printf 'Se pide la contraseña de sudo para validar y activar sudo sin clave.' ;;
+    nopasswd_invalid) printf 'No se validó sudo; no se activó el modo sin contraseña.' ;;
+    autostart_login_need_passwd) printf 'El autostart no puede aplicar solo: sudo pide contraseña. Activá sudo-enable o corré la tool a mano.' ;;
+    leftover_libs) printf '%s' 'Aviso: quedan bibliotecas de otra versión en %s/lib.' ;;
+    leftover_libs_wait) printf 'Las bibliotecas viejas se borran al inicio, después de reiniciar.' ;;
+    leftover_libs_removed) printf 'Listo: se borraron las bibliotecas viejas.' ;;
+    ask_prune_libs) printf '¿Borrar las bibliotecas viejas de nvidia-settings?' ;;
+    asking_sudo_cleanup) printf 'Se piden permisos de administrador para borrar las bibliotecas viejas.' ;;
+    cleanup_need_root) printf 'Borrar las bibliotecas viejas requiere root (sudo).' ;;
+    path_shadow) printf '%s' 'Aviso: %s tapa a %s en el PATH.' ;;
+    locked) printf 'Ya hay otra instancia de nvidia-settings-sync en ejecución.' ;;
+    using_cache) printf '%s' 'Usando tarball en caché: %s' ;;
+    removed_local_wrapper) printf '%s' 'Se quitó el wrapper de usuario %s para usar /usr/local/bin/nvidia-settings.' ;;
+    notify_ok) printf '%s' 'nvidia-settings %s quedó alineado.' ;;
+    notify_fail) printf 'No se pudo alinear nvidia-settings al inicio.' ;;
+    autostart_need_root) printf 'Activar el autostart requiere root (sudo).' ;;
+    asking_sudo_autostart) printf 'Se piden permisos de administrador para activar el autostart.' ;;
+    autostart_bad_user) printf '%s' 'Usuario de autostart inválido: %s' ;;
+    autostart_no_visudo) printf 'Falta visudo para instalar la regla de sudo del autostart.' ;;
+    autostart_sudoers_bad) printf 'La regla de sudo del autostart no es válida; se aborta.' ;;
+    unknown) printf '%s' 'Opción desconocida: %s' ;;
+    two_cmds) printf 'Indicá un solo comando: status, sync o autostart.' ;;
+    curl_https) printf 'Solo se aceptan descargas HTTPS de NVIDIA.' ;;
+    prefix_ld) printf '%s' 'Aviso: el prefijo %s no es /usr/local; las bibliotecas pueden no estar en el linker.' ;;
+    backup_ok) printf '%s' 'Copia de respaldo: %s' ;;
+    restore_ok) printf 'Se restauró la instalación anterior.' ;;
+    label_driver) printf 'driver:' ;;
+    label_settings) printf 'nvidia-settings:' ;;
+    label_bin) printf 'binario:' ;;
+    label_pkg) printf 'paquete Ubuntu:' ;;
+    label_aligned) printf 'alineado:' ;;
+    intro_title) printf 'nvidia-settings-sync — alinea nvidia-settings con el driver' ;;
+    intro_version) printf '%s' 'Versión %s' ;;
+    intro_blurb) printf 'Compara paquete, driver instalado, driver cargado y nvidia-settings. sync es dry-run; --apply instala.' ;;
+    status_title) printf 'Estado actual' ;;
+    *) printf '%s' "$key" ;;
     esac
   else
     case "$key" in
-      usage) cat <<EOF
+    usage)
+      cat <<EOF
 Usage: $SCRIPT_NAME [status|sync] [options]
 
   status          Show driver, nvidia-settings and origin (apt / local)
@@ -213,116 +218,116 @@ Options:
 Prefix: NVIDIA_SETTINGS_SYNC_PREFIX (default: /usr/local)
 Language: UI_LANG=auto|es|en (default: auto, system language)
 EOF
-        ;;
-      not_detected) printf 'not detected' ;;
-      none) printf 'none' ;;
-      yes) printf 'yes' ;;
-      no) printf 'no' ;;
-      confirm) printf 'This can replace Ubuntu nvidia-settings. Continue?' ;;
-      hint_yes_no) printf '[y/N]' ;;
-      hint_autostart) printf '[Y/n]' ;;
-      hint_nopasswd) printf '[y/N]' ;;
-      ask_install) printf '%s' 'Install nvidia-settings %s now?' ;;
-      hint_install) printf '[Y/n/m]' ;;
-      hint_more_only) printf '[m/N]' ;;
-      ask_more) printf 'Show more detail?' ;;
-      more_hint) printf 'm = show more' ;;
-      need_sudo_apply) printf 'To install: sudo nvidia-settings-sync sync --apply' ;;
-      no_sudo) printf 'sudo is not available; cannot elevate to install.' ;;
-      asking_sudo) printf 'Administrator privileges are required to install.' ;;
-      more_title) printf 'More detail' ;;
-      cancelled) printf 'Cancelled.' ;;
-      no_driver) printf 'No NVIDIA driver detected; nothing to align.' ;;
-      already) printf '%s' 'Already aligned with target driver %s.' ;;
-      reboot_needed) printf '%s' 'Reboot required: kernel is running %s and the installed package/on-disk module is %s.' ;;
-      nvml_mismatch) printf '%s' 'nvidia-smi fails: NVML %s does not match loaded driver %s.' ;;
-      target_installed) printf '%s' 'nvidia-settings is proposed for %s (installed driver).' ;;
-      recommended_pkg) printf '%s' 'ubuntu-drivers recommends %s.' ;;
-      label_loaded) printf 'loaded driver:' ;;
-      label_installed) printf 'installed driver:' ;;
-      label_pkgname) printf 'driver package:' ;;
-      label_disk) printf 'on-disk module:' ;;
-      label_nvml) printf 'NVML:' ;;
-      label_recommended) printf 'recommended:' ;;
-      label_target) printf 'target:' ;;
-      bad_driver) printf '%s' 'Invalid driver version: %s' ;;
-      bad_prefix) printf '%s' 'Unsafe install prefix: %s' ;;
-      dry_run) printf 'dry-run: nothing is downloaded or installed. Use --apply to apply.' ;;
-      need_root) printf '%s' '--apply requires root (sudo).' ;;
-      need_sudo_user) printf '%s' '--apply must run via sudo from a user account, not as a direct root login.' ;;
-      no_checksum) printf 'Could not download the NVIDIA checksum; aborting before extract.' ;;
-      bad_checksum) printf 'The NVIDIA tarball does not match the published sha256.' ;;
-      bad_checksum_name) printf 'The NVIDIA checksum file does not name the expected tarball.' ;;
-      unsafe_tar) printf 'The NVIDIA tarball has an unsafe path or link; aborting.' ;;
-      extract_fail) printf 'The tarball was not extracted.' ;;
-      bad_arch) printf '%s' 'Unsupported architecture: %s' ;;
-      no_built) printf '%s' 'Built binary not found: %s' ;;
-      no_gtk_lib) printf '%s' 'Built GTK library not found: %s' ;;
-      no_wayland_lib) printf '%s' 'Built Wayland library not found: %s' ;;
-      compiling) printf '%s' 'Compiling nvidia-settings %s…' ;;
-      downloading) printf '%s' 'Downloading nvidia-settings %s…' ;;
-      checking_checksum) printf 'Checking checksum…' ;;
-      checksum_ok) printf 'Checksum OK' ;;
-      extracting) printf 'Extracting…' ;;
-      installing_deps) printf 'Installing missing tools…' ;;
-      deps_install_fail) printf 'Could not install the missing tools.' ;;
-      missing_tools_warn) printf '%s' 'Missing tools needed to run: %s' ;;
-      fail_build_summary) printf 'Did not compile or install. Missing or not found:' ;;
-      label_tools) printf 'tools:' ;;
-      no_runuser) printf 'runuser or sudo is required to compile without privileges.' ;;
-      remove_pkg) printf 'Removing Ubuntu package nvidia-settings (the local binary already reports the driver version).' ;;
-      keep_pkg) printf '%s' 'Not removing Ubuntu package nvidia-settings: %s' ;;
-      keep_pkg_deps) printf 'Not removing Ubuntu package nvidia-settings: other packages depend on it.' ;;
-      done) printf '%s' 'Done: nvidia-settings %s installed.' ;;
-      ask_autostart) printf 'Enable autostart to keep nvidia-settings aligned at login?' ;;
-      ask_autostart_refresh) printf 'Autostart is incomplete or outdated. Repair it now?' ;;
-      autostart_on) printf 'Done: autostart enabled.' ;;
-      autostart_off) printf 'Done: autostart disabled.' ;;
-      autostart_need_disable_root) printf 'Disabling autostart requires root (sudo).' ;;
-      label_autostart) printf 'autostart:' ;;
-      label_sudo) printf 'auto sudo:' ;;
-      stale) printf 'outdated' ;;
-      ask_nopasswd) printf 'Allow nvidia-settings-sync to use sudo without asking for the password? Login apply needs this. If not, the password is always requested.' ;;
-      nopasswd_on) printf 'Done: passwordless sudo enabled.' ;;
-      nopasswd_off) printf 'Done: sudo will ask for the password again.' ;;
-      nopasswd_need_root) printf 'Configuring passwordless sudo requires root (sudo).' ;;
-      nopasswd_need_autostart) printf 'Enable autostart first; then passwordless sudo can be turned on.' ;;
-      asking_sudo_nopasswd) printf 'The sudo password is required to validate and enable passwordless sudo.' ;;
-      nopasswd_invalid) printf 'sudo was not validated; passwordless mode was not enabled.' ;;
-      autostart_login_need_passwd) printf 'Autostart cannot apply on its own: sudo asks for a password. Run sudo-enable or start the tool manually.' ;;
-      leftover_libs) printf '%s' 'Warning: libraries from another version remain in %s/lib.' ;;
-      leftover_libs_wait) printf 'Old libraries are removed at login, after reboot.' ;;
-      leftover_libs_removed) printf 'Done: old libraries removed.' ;;
-      ask_prune_libs) printf 'Remove the old nvidia-settings libraries?' ;;
-      asking_sudo_cleanup) printf 'Administrator privileges are required to remove the old libraries.' ;;
-      cleanup_need_root) printf 'Removing old libraries requires root (sudo).' ;;
-      path_shadow) printf '%s' 'Warning: %s shadows %s in PATH.' ;;
-      locked) printf 'Another nvidia-settings-sync instance is already running.' ;;
-      using_cache) printf '%s' 'Using cached tarball: %s' ;;
-      removed_local_wrapper) printf '%s' 'Removed user wrapper %s so /usr/local/bin/nvidia-settings is used.' ;;
-      notify_ok) printf '%s' 'nvidia-settings %s is aligned.' ;;
-      notify_fail) printf 'Could not align nvidia-settings at login.' ;;
-      autostart_need_root) printf 'Enabling autostart requires root (sudo).' ;;
-      asking_sudo_autostart) printf 'Administrator privileges are required to enable autostart.' ;;
-      autostart_bad_user) printf '%s' 'Invalid autostart user: %s' ;;
-      autostart_no_visudo) printf 'visudo is required to install the autostart sudo rule.' ;;
-      autostart_sudoers_bad) printf 'The autostart sudo rule is invalid; aborting.' ;;
-      unknown) printf '%s' 'Unknown option: %s' ;;
-      two_cmds) printf 'Pass a single command: status, sync or autostart.' ;;
-      curl_https) printf 'Only HTTPS NVIDIA downloads are accepted.' ;;
-      prefix_ld) printf '%s' 'Warning: prefix %s is not /usr/local; libraries may be missing from the linker path.' ;;
-      backup_ok) printf '%s' 'Backup: %s' ;;
-      restore_ok) printf 'The previous install was restored.' ;;
-      label_driver) printf 'driver:' ;;
-      label_settings) printf 'nvidia-settings:' ;;
-      label_bin) printf 'binary:' ;;
-      label_pkg) printf 'Ubuntu package:' ;;
-      label_aligned) printf 'aligned:' ;;
-      intro_title) printf 'nvidia-settings-sync — align nvidia-settings with the driver' ;;
-      intro_version) printf '%s' 'Version %s' ;;
-      intro_blurb) printf 'Compares driver package, installed driver, loaded driver and nvidia-settings. sync is dry-run; --apply installs.' ;;
-      status_title) printf 'Current status' ;;
-      *) printf '%s' "$key" ;;
+      ;;
+    not_detected) printf 'not detected' ;;
+    none) printf 'none' ;;
+    yes) printf 'yes' ;;
+    no) printf 'no' ;;
+    confirm) printf 'This can replace Ubuntu nvidia-settings. Continue?' ;;
+    hint_yes_no) printf '[y/N]' ;;
+    hint_autostart) printf '[Y/n]' ;;
+    hint_nopasswd) printf '[y/N]' ;;
+    ask_install) printf '%s' 'Install nvidia-settings %s now?' ;;
+    hint_install) printf '[Y/n/m]' ;;
+    hint_more_only) printf '[m/N]' ;;
+    ask_more) printf 'Show more detail?' ;;
+    more_hint) printf 'm = show more' ;;
+    need_sudo_apply) printf 'To install: sudo nvidia-settings-sync sync --apply' ;;
+    no_sudo) printf 'sudo is not available; cannot elevate to install.' ;;
+    asking_sudo) printf 'Administrator privileges are required to install.' ;;
+    more_title) printf 'More detail' ;;
+    cancelled) printf 'Cancelled.' ;;
+    no_driver) printf 'No NVIDIA driver detected; nothing to align.' ;;
+    already) printf '%s' 'Already aligned with target driver %s.' ;;
+    reboot_needed) printf '%s' 'Reboot required: kernel is running %s and the installed package/on-disk module is %s.' ;;
+    nvml_mismatch) printf '%s' 'nvidia-smi fails: NVML %s does not match loaded driver %s.' ;;
+    target_installed) printf '%s' 'nvidia-settings is proposed for %s (installed driver).' ;;
+    recommended_pkg) printf '%s' 'ubuntu-drivers recommends %s.' ;;
+    label_loaded) printf 'loaded driver:' ;;
+    label_installed) printf 'installed driver:' ;;
+    label_pkgname) printf 'driver package:' ;;
+    label_disk) printf 'on-disk module:' ;;
+    label_nvml) printf 'NVML:' ;;
+    label_recommended) printf 'recommended:' ;;
+    label_target) printf 'target:' ;;
+    bad_driver) printf '%s' 'Invalid driver version: %s' ;;
+    bad_prefix) printf '%s' 'Unsafe install prefix: %s' ;;
+    dry_run) printf 'dry-run: nothing is downloaded or installed. Use --apply to apply.' ;;
+    need_root) printf '%s' '--apply requires root (sudo).' ;;
+    need_sudo_user) printf '%s' '--apply must run via sudo from a user account, not as a direct root login.' ;;
+    no_checksum) printf 'Could not download the NVIDIA checksum; aborting before extract.' ;;
+    bad_checksum) printf 'The NVIDIA tarball does not match the published sha256.' ;;
+    bad_checksum_name) printf 'The NVIDIA checksum file does not name the expected tarball.' ;;
+    unsafe_tar) printf 'The NVIDIA tarball has an unsafe path or link; aborting.' ;;
+    extract_fail) printf 'The tarball was not extracted.' ;;
+    bad_arch) printf '%s' 'Unsupported architecture: %s' ;;
+    no_built) printf '%s' 'Built binary not found: %s' ;;
+    no_gtk_lib) printf '%s' 'Built GTK library not found: %s' ;;
+    no_wayland_lib) printf '%s' 'Built Wayland library not found: %s' ;;
+    compiling) printf '%s' 'Compiling nvidia-settings %s…' ;;
+    downloading) printf '%s' 'Downloading nvidia-settings %s…' ;;
+    checking_checksum) printf 'Checking checksum…' ;;
+    checksum_ok) printf 'Checksum OK' ;;
+    extracting) printf 'Extracting…' ;;
+    installing_deps) printf 'Installing missing tools…' ;;
+    deps_install_fail) printf 'Could not install the missing tools.' ;;
+    missing_tools_warn) printf '%s' 'Missing tools needed to run: %s' ;;
+    fail_build_summary) printf 'Did not compile or install. Missing or not found:' ;;
+    label_tools) printf 'tools:' ;;
+    no_runuser) printf 'runuser or sudo is required to compile without privileges.' ;;
+    remove_pkg) printf 'Removing Ubuntu package nvidia-settings (the local binary already reports the driver version).' ;;
+    keep_pkg) printf '%s' 'Not removing Ubuntu package nvidia-settings: %s' ;;
+    keep_pkg_deps) printf 'Not removing Ubuntu package nvidia-settings: other packages depend on it.' ;;
+    done) printf '%s' 'Done: nvidia-settings %s installed.' ;;
+    ask_autostart) printf 'Enable autostart to keep nvidia-settings aligned at login?' ;;
+    ask_autostart_refresh) printf 'Autostart is incomplete or outdated. Repair it now?' ;;
+    autostart_on) printf 'Done: autostart enabled.' ;;
+    autostart_off) printf 'Done: autostart disabled.' ;;
+    autostart_need_disable_root) printf 'Disabling autostart requires root (sudo).' ;;
+    label_autostart) printf 'autostart:' ;;
+    label_sudo) printf 'auto sudo:' ;;
+    stale) printf 'outdated' ;;
+    ask_nopasswd) printf 'Allow nvidia-settings-sync to use sudo without asking for the password? Login apply needs this. If not, the password is always requested.' ;;
+    nopasswd_on) printf 'Done: passwordless sudo enabled.' ;;
+    nopasswd_off) printf 'Done: sudo will ask for the password again.' ;;
+    nopasswd_need_root) printf 'Configuring passwordless sudo requires root (sudo).' ;;
+    nopasswd_need_autostart) printf 'Enable autostart first; then passwordless sudo can be turned on.' ;;
+    asking_sudo_nopasswd) printf 'The sudo password is required to validate and enable passwordless sudo.' ;;
+    nopasswd_invalid) printf 'sudo was not validated; passwordless mode was not enabled.' ;;
+    autostart_login_need_passwd) printf 'Autostart cannot apply on its own: sudo asks for a password. Run sudo-enable or start the tool manually.' ;;
+    leftover_libs) printf '%s' 'Warning: libraries from another version remain in %s/lib.' ;;
+    leftover_libs_wait) printf 'Old libraries are removed at login, after reboot.' ;;
+    leftover_libs_removed) printf 'Done: old libraries removed.' ;;
+    ask_prune_libs) printf 'Remove the old nvidia-settings libraries?' ;;
+    asking_sudo_cleanup) printf 'Administrator privileges are required to remove the old libraries.' ;;
+    cleanup_need_root) printf 'Removing old libraries requires root (sudo).' ;;
+    path_shadow) printf '%s' 'Warning: %s shadows %s in PATH.' ;;
+    locked) printf 'Another nvidia-settings-sync instance is already running.' ;;
+    using_cache) printf '%s' 'Using cached tarball: %s' ;;
+    removed_local_wrapper) printf '%s' 'Removed user wrapper %s so /usr/local/bin/nvidia-settings is used.' ;;
+    notify_ok) printf '%s' 'nvidia-settings %s is aligned.' ;;
+    notify_fail) printf 'Could not align nvidia-settings at login.' ;;
+    autostart_need_root) printf 'Enabling autostart requires root (sudo).' ;;
+    asking_sudo_autostart) printf 'Administrator privileges are required to enable autostart.' ;;
+    autostart_bad_user) printf '%s' 'Invalid autostart user: %s' ;;
+    autostart_no_visudo) printf 'visudo is required to install the autostart sudo rule.' ;;
+    autostart_sudoers_bad) printf 'The autostart sudo rule is invalid; aborting.' ;;
+    unknown) printf '%s' 'Unknown option: %s' ;;
+    two_cmds) printf 'Pass a single command: status, sync or autostart.' ;;
+    curl_https) printf 'Only HTTPS NVIDIA downloads are accepted.' ;;
+    prefix_ld) printf '%s' 'Warning: prefix %s is not /usr/local; libraries may be missing from the linker path.' ;;
+    backup_ok) printf '%s' 'Backup: %s' ;;
+    restore_ok) printf 'The previous install was restored.' ;;
+    label_driver) printf 'driver:' ;;
+    label_settings) printf 'nvidia-settings:' ;;
+    label_bin) printf 'binary:' ;;
+    label_pkg) printf 'Ubuntu package:' ;;
+    label_aligned) printf 'aligned:' ;;
+    intro_title) printf 'nvidia-settings-sync — align nvidia-settings with the driver' ;;
+    intro_version) printf '%s' 'Version %s' ;;
+    intro_blurb) printf 'Compares driver package, installed driver, loaded driver and nvidia-settings. sync is dry-run; --apply installs.' ;;
+    status_title) printf 'Current status' ;;
+    *) printf '%s' "$key" ;;
     esac
   fi
 }
@@ -440,8 +445,8 @@ versions_compatible() {
   local -a pa pb
   local i min ai bi
   looks_like_version "$a" && looks_like_version "$b" || return 1
-  IFS=. read -r -a pa <<< "$a"
-  IFS=. read -r -a pb <<< "$b"
+  IFS=. read -r -a pa <<<"$a"
+  IFS=. read -r -a pb <<<"$b"
   min="${#pa[@]}"
   [[ "${#pb[@]}" -lt "$min" ]] && min="${#pb[@]}"
   for ((i = 0; i < min; i++)); do
@@ -458,8 +463,8 @@ versions_equal() {
   local -a pa pb
   local i max ai bi
   looks_like_version "$a" && looks_like_version "$b" || return 1
-  IFS=. read -r -a pa <<< "$a"
-  IFS=. read -r -a pb <<< "$b"
+  IFS=. read -r -a pa <<<"$a"
+  IFS=. read -r -a pb <<<"$b"
   max="${#pa[@]}"
   [[ "${#pb[@]}" -gt "$max" ]] && max="${#pb[@]}"
   for ((i = 0; i < max; i++)); do
@@ -520,8 +525,8 @@ disk_driver_version() {
 }
 
 installed_driver_pkg() {
-  dpkg-query -W -f='${db:Status-Abbrev}\t${Package}\t${Version}\n' 'nvidia-driver-*' 2>/dev/null \
-    | awk -F'\t' '$1 ~ /^ii/ && $2 ~ /^nvidia-driver-[0-9]/ {
+  dpkg-query -W -f='${db:Status-Abbrev}\t${Package}\t${Version}\n' 'nvidia-driver-*' 2>/dev/null |
+    awk -F'\t' '$1 ~ /^ii/ && $2 ~ /^nvidia-driver-[0-9]/ {
         if ($2 ~ /-open$/) { print $2, $3; found=1; exit }
         if (!pkg) { pkg=$2; ver=$3 }
       }
@@ -530,7 +535,7 @@ installed_driver_pkg() {
 
 installed_driver_version() {
   local pkg ver
-  read -r pkg ver <<< "$(installed_driver_pkg || true)"
+  read -r pkg ver <<<"$(installed_driver_pkg || true)"
   ver="${ver%%-*}"
   if looks_like_version "$ver"; then
     printf '%s\n' "$ver"
@@ -544,8 +549,7 @@ nvml_version() {
   for lib in \
     /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1 \
     /usr/lib/aarch64-linux-gnu/libnvidia-ml.so.1 \
-    /usr/lib/i386-linux-gnu/libnvidia-ml.so.1
-  do
+    /usr/lib/i386-linux-gnu/libnvidia-ml.so.1; do
     if [[ -e "$lib" ]]; then
       v="$(basename "$(readlink -f "$lib")")"
       v="${v#libnvidia-ml.so.}"
@@ -650,12 +654,15 @@ safe_prefix() {
   [[ "$p" == /* ]] || return 1
   [[ "$p" != *..* ]] || return 1
   case "$p" in
-    /|/usr|/usr/bin|/usr/sbin|/usr/lib|/usr/lib64|/bin|/sbin|/lib|/lib64|/etc|/boot|/var|/opt|/root|/home|/usr/local/bin)
-      return 1
-      ;;
+  / | /usr | /usr/bin | /usr/sbin | /usr/lib | /usr/lib64 | /bin | /sbin | /lib | /lib64 | /etc | /boot | /var | /opt | /root | /home | /usr/local/bin)
+    return 1
+    ;;
   esac
   case "$p" in
-    /usr/local|/usr/local/*|/opt/*|/tmp/*) printf '%s\n' "$p"; return 0 ;;
+  /usr/local | /usr/local/* | /opt/* | /tmp/*)
+    printf '%s\n' "$p"
+    return 0
+    ;;
   esac
   return 1
 }
@@ -679,8 +686,7 @@ app_version() {
     "$SCRIPT_DIR/../share/nvidia-settings-sync/VERSION" \
     "/usr/local/share/nvidia-settings-sync/VERSION" \
     "/usr/share/nvidia-settings-sync/VERSION" \
-    "/usr/local/libexec/VERSION"
-  do
+    "/usr/local/libexec/VERSION"; do
     if [[ -f "$cand" ]]; then
       tr -d '[:space:]' <"$cand"
       printf '\n'
@@ -751,8 +757,8 @@ wait_for_network() {
 wait_for_dpkg() {
   local i
   for i in $(seq 1 30); do
-    if ! fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1 \
-      && ! fuser /var/lib/dpkg/lock >/dev/null 2>&1; then
+    if ! fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1 &&
+      ! fuser /var/lib/dpkg/lock >/dev/null 2>&1; then
       return 0
     fi
     sleep 2
@@ -896,7 +902,7 @@ maybe_cleanup_libs() {
   printf '%s %s ' "$(t ask_prune_libs)" "$(t hint_autostart)"
   read -r ans || return 0
   case "$ans" in
-    ""|s|S|y|Y) elevate_cleanup_libs ;;
+  "" | s | S | y | Y) elevate_cleanup_libs ;;
   esac
 }
 
@@ -919,7 +925,7 @@ EOF
 }
 
 install_apt_hook() {
-  apt_hook_contents > "$AUTOSTART_APT_HOOK"
+  apt_hook_contents >"$AUTOSTART_APT_HOOK"
   chmod 644 "$AUTOSTART_APT_HOOK"
 }
 
@@ -961,7 +967,7 @@ print_status() {
   local loaded installed pkg set target loaded_color="" settings_color=""
   loaded="$(loaded_driver_version || true)"
   installed="$(installed_driver_version || true)"
-  read -r pkg _ <<< "$(installed_driver_pkg || true)"
+  read -r pkg _ <<<"$(installed_driver_pkg || true)"
   set="$(settings_version || true)"
   target="$(target_driver_version || true)"
   if [[ -n "$loaded" && -n "$installed" ]] && ! versions_equal "$loaded" "$installed"; then
@@ -1111,8 +1117,14 @@ ask_status_action() {
     printf '%s %s ' "$(t ask_more)" "$(t hint_more_only)" >&2
     read -r ans || return 1
     case "$ans" in
-      m|M) printf 'more\n'; return 0 ;;
-      *) printf 'quit\n'; return 0 ;;
+    m | M)
+      printf 'more\n'
+      return 0
+      ;;
+    *)
+      printf 'quit\n'
+      return 0
+      ;;
     esac
   fi
   # shellcheck disable=SC2059
@@ -1121,9 +1133,18 @@ ask_status_action() {
   printf '%s ' "$(t hint_install)" >&2
   read -r ans || return 1
   case "$ans" in
-    ""|s|S|y|Y) printf 'install\n'; return 0 ;;
-    m|M) printf 'more\n'; return 0 ;;
-    *) printf 'quit\n'; return 0 ;;
+  "" | s | S | y | Y)
+    printf 'install\n'
+    return 0
+    ;;
+  m | M)
+    printf 'more\n'
+    return 0
+    ;;
+  *)
+    printf 'quit\n'
+    return 0
+    ;;
   esac
 }
 
@@ -1143,18 +1164,18 @@ run_status() {
   while true; do
     action="$(ask_status_action)"
     case "$action" in
-      more)
-        print_status_more
-        ;;
-      install)
-        elevate_sync_apply
-        return 0
-        ;;
-      *)
-        maybe_cleanup_libs
-        maybe_ask_autostart
-        return 0
-        ;;
+    more)
+      print_status_more
+      ;;
+    install)
+      elevate_sync_apply
+      return 0
+      ;;
+    *)
+      maybe_cleanup_libs
+      maybe_ask_autostart
+      return 0
+      ;;
     esac
   done
 }
@@ -1192,7 +1213,7 @@ tar_member_unsafe() {
   local member="$1" part
   [[ -z "$member" ]] && return 1
   [[ "$member" == /* ]] && return 0
-  IFS=/ read -r -a parts <<< "$member"
+  IFS=/ read -r -a parts <<<"$member"
   for part in "${parts[@]}"; do
     [[ "$part" == ".." ]] && return 0
   done
@@ -1232,10 +1253,10 @@ checksum_matches_name() {
 
 arch_dir() {
   case "$(uname -m)" in
-    x86_64|amd64) printf 'Linux_x86_64\n' ;;
-    aarch64|arm64) printf 'Linux_aarch64\n' ;;
-    i386|i686) printf 'Linux_x86\n' ;;
-    *) return 1 ;;
+  x86_64 | amd64) printf 'Linux_x86_64\n' ;;
+  aarch64 | arm64) printf 'Linux_aarch64\n' ;;
+  i386 | i686) printf 'Linux_x86\n' ;;
+  *) return 1 ;;
   esac
 }
 
@@ -1261,8 +1282,7 @@ backup_install() {
   install -d "$dest/bin" "$dest/lib" "$dest/libexec"
   for f in \
     "$PREFIX_LOCAL/bin/nvidia-settings" \
-    "$PREFIX_LOCAL/libexec/nvidia-settings"
-  do
+    "$PREFIX_LOCAL/libexec/nvidia-settings"; do
     [[ -e "$f" ]] && cp -a "$f" "$dest/${f#"$PREFIX_LOCAL/"}"
   done
   shopt -s nullglob
@@ -1293,7 +1313,7 @@ prune_backups() {
   local -a old
   [[ -d "$dir" ]] || return 0
   mapfile -t old < <(find "$dir" -maxdepth 1 -type d -name 'backup-*' | LC_ALL=C sort)
-  local extra=$(( ${#old[@]} - 3 ))
+  local extra=$((${#old[@]} - 3))
   local i
   for ((i = 0; i < extra; i++)); do
     rm -rf "${old[$i]}"
@@ -1302,7 +1322,7 @@ prune_backups() {
 
 install_wrapper() {
   local real="$1" dest="$2"
-  cat > "$dest" <<EOF
+  cat >"$dest" <<EOF
 #!/bin/sh
 # nvidia-settings bajo GNOME Wayland: fuerza XWayland y evita appmenu-gtk-module.
 set -eu
@@ -1374,7 +1394,10 @@ do_sync() {
     say need_sudo_user >&2
     exit 1
   fi
-  confirm || { say cancelled; exit 0; }
+  confirm || {
+    say cancelled
+    exit 0
+  }
 
   if ! ensure_build_deps; then
     say deps_install_fail >&2
@@ -1427,7 +1450,10 @@ do_sync() {
   if [[ ! -d "$src" ]]; then
     src="$(find "$WORKDIR" -mindepth 1 -maxdepth 1 -type d -name 'nvidia-settings-*' | LC_ALL=C sort | head -1)"
   fi
-  [[ -n "$src" && -d "$src" ]] || { say extract_fail >&2; exit 1; }
+  [[ -n "$src" && -d "$src" ]] || {
+    say extract_fail >&2
+    exit 1
+  }
 
   if ! out="$(arch_dir)"; then
     say bad_arch "$(uname -m)" >&2
@@ -1595,15 +1621,21 @@ ask_nopasswd() {
   printf '%s %s ' "$(t ask_nopasswd)" "$(t hint_nopasswd)"
   read -r ans || return 1
   case "$ans" in
-    s|S|y|Y) WANT_NOPASSWD=1; return 0 ;;
-    *) WANT_NOPASSWD=0; return 1 ;;
+  s | S | y | Y)
+    WANT_NOPASSWD=1
+    return 0
+    ;;
+  *)
+    WANT_NOPASSWD=0
+    return 1
+    ;;
   esac
 }
 
 write_sudoers_nopasswd() {
   local user="$1" tmp
   tmp="$(mktemp /tmp/nvidia-settings-sync.sudoers.XXXXXX)"
-  cat > "$tmp" <<EOF
+  cat >"$tmp" <<EOF
 # Autostart y comandos privilegiados sin contraseña, solo si el usuario lo autorizó.
 $user ALL=(root) NOPASSWD: $AUTOSTART_BIN autostart-apply
 $user ALL=(root) NOPASSWD: $AUTOSTART_BIN autostart-cleanup
@@ -1623,7 +1655,7 @@ EOF
   install -m 440 -o root -g root "$tmp" "$AUTOSTART_SUDOERS"
   rm -f "$tmp"
   install -d -m 755 /usr/local/share/nvidia-settings-sync
-  printf '1\n' > "$SUDO_NOPASSWD_FLAG"
+  printf '1\n' >"$SUDO_NOPASSWD_FLAG"
   chmod 644 "$SUDO_NOPASSWD_FLAG"
 }
 
@@ -1728,7 +1760,7 @@ write_autostart_desktop() {
   else
     mkdir -p "$dir"
   fi
-  cat > "$desk" <<EOF
+  cat >"$desk" <<EOF
 [Desktop Entry]
 Type=Application
 Name=nvidia-settings-sync
@@ -1764,8 +1796,8 @@ install_autostart_root() {
   install -d -m 755 /usr/local/libexec
   install -d -m 755 /usr/local/share/nvidia-settings-sync
   install -m 755 -o root -g root "$self" "$AUTOSTART_BIN"
-  printf '%s\n' "$(app_version)" > /usr/local/share/nvidia-settings-sync/VERSION
-  printf '%s\n' "$(app_version)" > /usr/local/libexec/VERSION
+  printf '%s\n' "$(app_version)" >/usr/local/share/nvidia-settings-sync/VERSION
+  printf '%s\n' "$(app_version)" >/usr/local/libexec/VERSION
   chmod 644 /usr/local/share/nvidia-settings-sync/VERSION /usr/local/libexec/VERSION
   install_apt_hook
   if [[ "${NVIDIA_SETTINGS_SYNC_NOPASSWD:-0}" == "1" || "$WANT_NOPASSWD" == "1" ]]; then
@@ -1858,7 +1890,7 @@ maybe_ask_autostart() {
   printf '%s %s ' "$prompt" "$(t hint_autostart)"
   read -r ans || return 0
   case "$ans" in
-    ""|s|S|y|Y) enable_autostart ;;
+  "" | s | S | y | Y) enable_autostart ;;
   esac
 }
 
@@ -1969,25 +2001,45 @@ parse_args() {
   while [[ $# -gt 0 ]]; do
     arg="$1"
     case "$arg" in
-      status|sync|help|cleanup|autostart|autostart-apply|autostart-cleanup|autostart-enable|autostart-disable|sudo-enable|sudo-disable|sudo-check|apt-hook)
-        if [[ -n "$CMD" && "$CMD" != "$arg" ]]; then
-          say two_cmds >&2
-          exit 1
-        fi
-        CMD="$arg"
-        shift
-        ;;
-      --apply) APPLY=1; CMD="${CMD:-sync}"; shift ;;
-      --nopasswd) WANT_NOPASSWD=1; shift ;;
-      -y|--yes) ASSUME_YES=1; shift ;;
-      --dry-run) APPLY=0; CMD="${CMD:-sync}"; shift ;;
-      -h|--help) CMD=help; shift ;;
-      -V|--version) CMD=version; shift ;;
-      *)
-        say unknown "$arg" >&2
-        usage >&2
+    status | sync | help | cleanup | autostart | autostart-apply | autostart-cleanup | autostart-enable | autostart-disable | sudo-enable | sudo-disable | sudo-check | apt-hook)
+      if [[ -n "$CMD" && "$CMD" != "$arg" ]]; then
+        say two_cmds >&2
         exit 1
-        ;;
+      fi
+      CMD="$arg"
+      shift
+      ;;
+    --apply)
+      APPLY=1
+      CMD="${CMD:-sync}"
+      shift
+      ;;
+    --nopasswd)
+      WANT_NOPASSWD=1
+      shift
+      ;;
+    -y | --yes)
+      ASSUME_YES=1
+      shift
+      ;;
+    --dry-run)
+      APPLY=0
+      CMD="${CMD:-sync}"
+      shift
+      ;;
+    -h | --help)
+      CMD=help
+      shift
+      ;;
+    -V | --version)
+      CMD=version
+      shift
+      ;;
+    *)
+      say unknown "$arg" >&2
+      usage >&2
+      exit 1
+      ;;
     esac
   done
   CMD="${CMD:-status}"
@@ -1996,25 +2048,25 @@ parse_args() {
 main() {
   parse_args "$@"
   case "$CMD" in
-    status) run_status ;;
-    sync) do_sync ;;
-    autostart) run_autostart_login ;;
-    autostart-apply) run_autostart_apply ;;
-    autostart-cleanup) cleanup_old_libs_root ;;
-    autostart-enable) enable_autostart ;;
-    autostart-disable) disable_autostart ;;
-    sudo-enable) enable_nopasswd ;;
-    sudo-disable) disable_nopasswd ;;
-    sudo-check) [[ "$(id -u)" -eq 0 ]] ;;
-    cleanup) run_cleanup_cmd ;;
-    apt-hook) run_apt_hook ;;
-    help) usage ;;
-    version) print_version ;;
-    *)
-      say unknown "$CMD" >&2
-      usage >&2
-      exit 1
-      ;;
+  status) run_status ;;
+  sync) do_sync ;;
+  autostart) run_autostart_login ;;
+  autostart-apply) run_autostart_apply ;;
+  autostart-cleanup) cleanup_old_libs_root ;;
+  autostart-enable) enable_autostart ;;
+  autostart-disable) disable_autostart ;;
+  sudo-enable) enable_nopasswd ;;
+  sudo-disable) disable_nopasswd ;;
+  sudo-check) [[ "$(id -u)" -eq 0 ]] ;;
+  cleanup) run_cleanup_cmd ;;
+  apt-hook) run_apt_hook ;;
+  help) usage ;;
+  version) print_version ;;
+  *)
+    say unknown "$CMD" >&2
+    usage >&2
+    exit 1
+    ;;
   esac
 }
 

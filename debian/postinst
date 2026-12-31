@@ -6,7 +6,7 @@ refresh_autostart_helper() {
     return 0
   fi
   found=0
-  getent passwd | while IFS=: read -r user x uid gid gecos home shell; do
+  getent passwd | while IFS=: read -r _ _ uid _ _ home _; do
     [ "$uid" -ge 1000 ] || continue
     desk="${home}/.config/autostart/nvidia-settings-sync.desktop"
     if [ -f "$desk" ]; then
@@ -27,7 +27,7 @@ refresh_autostart_helper() {
 
 if [ "$1" = "configure" ]; then
   if [ -x /usr/bin/nvidia-settings-sync ] && [ ! -f /etc/apt/apt.conf.d/99nvidia-settings-sync ]; then
-    cat > /etc/apt/apt.conf.d/99nvidia-settings-sync <<'EOF'
+    cat >/etc/apt/apt.conf.d/99nvidia-settings-sync <<'EOF'
 // Align nvidia-settings after driver updates.
 DPkg::Post-Invoke { "if [ -x /usr/bin/nvidia-settings-sync ]; then /usr/bin/nvidia-settings-sync apt-hook || true; elif [ -x /usr/local/bin/nvidia-settings-sync ]; then /usr/local/bin/nvidia-settings-sync apt-hook || true; fi"; };
 EOF
