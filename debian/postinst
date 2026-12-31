@@ -1,0 +1,39 @@
+#!/bin/sh
+set -e
+
+refresh_autostart_helper() {
+  if [ ! -x /usr/bin/nvidia-settings-sync ]; then
+    return 0
+  fi
+  found=0
+  getent passwd | while IFS=: read -r user x uid gid gecos home shell; do
+    [ "$uid" -ge 1000 ] || continue
+    desk="${home}/.config/autostart/nvidia-settings-sync.desktop"
+    if [ -f "$desk" ]; then
+      echo found
+      break
+    fi
+  done | grep -q found && found=1
+  if [ "$found" -eq 0 ] && [ ! -x /usr/local/libexec/nvidia-settings-sync ]; then
+    return 0
+  fi
+  install -d -m 755 /usr/local/libexec /usr/local/share/nvidia-settings-sync
+  install -m 755 -o root -g root /usr/bin/nvidia-settings-sync /usr/local/libexec/nvidia-settings-sync
+  if [ -f /usr/share/nvidia-settings-sync/VERSION ]; then
+    install -m 644 /usr/share/nvidia-settings-sync/VERSION /usr/local/libexec/VERSION
+    install -m 644 /usr/share/nvidia-settings-sync/VERSION /usr/local/share/nvidia-settings-sync/VERSION
+  fi
+}
+
+if [ "$1" = "configure" ]; then
+  if [ -x /usr/bin/nvidia-settings-sync ] && [ ! -f /etc/apt/apt.conf.d/99nvidia-settings-sync ]; then
+    cat > /etc/apt/apt.conf.d/99nvidia-settings-sync <<'EOF'
+// Align nvidia-settings after driver updates.
+DPkg::Post-Invoke { "if [ -x /usr/bin/nvidia-settings-sync ]; then /usr/bin/nvidia-settings-sync apt-hook || true; elif [ -x /usr/local/bin/nvidia-settings-sync ]; then /usr/local/bin/nvidia-settings-sync apt-hook || true; fi"; };
+EOF
+    chmod 644 /etc/apt/apt.conf.d/99nvidia-settings-sync
+  fi
+  refresh_autostart_helper
+fi
+
+#DEBHELPER#

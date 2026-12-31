@@ -1,0 +1,18 @@
+Source: nvidia-settings-sync
+Section: utils
+Priority: optional
+Maintainer: alanjmrt94 <alanjmartinez94@gmail.com>
+Build-Depends: debhelper-compat (= 13), make, man-db
+Standards-Version: 4.6.2
+Homepage: https://github.com/alanjmrt94/nvidia-settings-sync
+Rules-Requires-Root: no
+
+Package: nvidia-settings-sync
+Architecture: all
+Depends: ${misc:Depends}, curl, ca-certificates, bzip2, tar, build-essential, pkg-config, libgtk-3-dev, libglib2.0-dev, libwayland-dev, libx11-dev, libxext-dev, libxv-dev, libvdpau-dev, libdbus-1-dev, libjansson-dev, libgl-dev, libegl-dev, libxxf86vm-dev, m4, util-linux
+Recommends: sudo, libnotify-bin
+Description: Align nvidia-settings with the installed NVIDIA driver
+ Detects the NVIDIA driver and nvidia-settings versions. sync is dry-run
+ unless --apply. Must not replace Ubuntu's nvidia-settings package name.
+ .
+ Aligns the local nvidia-settings build with the installed NVIDIA driver.

@@ -1,0 +1,111 @@
+nvidia-settings-sync (1.1.0-1) resolute; urgency=medium
+
+  * First public release for GitHub and ppa:alanjmrt94/ubuntu-tools.
+  * Include the 1.0.0 stable CLI plus leftover cleanup, opt-in passwordless
+    sudo, and the autostart-enable / sudo-enable / sudo-disable / cleanup
+    commands.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Wed, 30 Dec 2026 23:55:00 -0300
+
+nvidia-settings-sync (1.0.0-1) resolute; urgency=medium
+
+  * First stable release.
+  * Skip the "show more" prompt when nvidia-settings is already aligned.
+  * Always validate autostart and ask only if it is missing or outdated; default yes.
+  * Prefer /usr/local/bin/nvidia-settings, warn on PATH shadowing, show reboot
+    and NVML alerts in the compact status.
+  * Cache tarballs, lock concurrent applies, prune old libs, apt hook, notify.
+  * Remove a leftover ~/.local/bin wrapper automatically. Ask before deleting
+    old .so files, unless a reboot is still pending: then re-check at login.
+  * Ask explicitly before enabling passwordless sudo; --nopasswd and
+    sudo-enable validate the sudo password first. Add autostart-enable,
+    sudo-disable and cleanup commands.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Wed, 30 Dec 2026 22:05:00 -0300
+
+nvidia-settings-sync (0.4.2~beta1-1) resolute; urgency=medium
+
+  * Show a download progress bar and a short checksum OK line.
+  * Print a bold Done/Listo message; shorten the autostart prompt.
+  * Parse the whole script before running so a mid-build file change
+    cannot cause a syntax error at the end.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Wed, 30 Dec 2026 21:55:00 -0300
+
+nvidia-settings-sync (0.4.1~beta1-1) resolute; urgency=medium
+
+  * Hide compile output except errors; summarize missing items only on failure.
+  * Warn at startup when build tools are missing.
+  * Install missing build dependencies on --apply and declare them in Depends.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Wed, 30 Dec 2026 21:50:00 -0300
+
+nvidia-settings-sync (0.4.0~beta1-1) resolute; urgency=medium
+
+  * Ask at the end whether to enable login autostart that applies updates
+    without confirmation.
+  * Find GTK libraries in both the arch output dir and gtk3/gtk2 subdirs.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Wed, 30 Dec 2026 21:45:00 -0300
+
+nvidia-settings-sync (0.3.2~beta1-1) resolute; urgency=medium
+
+  * Show driver package, then installed driver in bold, then loaded driver.
+  * Default the install prompt to yes and label m as show more.
+  * Elevate with sudo when the user confirms install.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Wed, 30 Dec 2026 21:32:00 -0300
+
+nvidia-settings-sync (0.3.1~beta1-1) resolute; urgency=medium
+
+  * Compact status with more detail on m, install prompt, and alignment colors.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Wed, 30 Dec 2026 21:35:00 -0300
+
+nvidia-settings-sync (0.3.0~beta1-1) resolute; urgency=medium
+
+  * Detect loaded vs installed NVIDIA driver versions and NVML mismatch.
+  * Propose nvidia-settings for the installed package even before reboot.
+  * Mark 0.3.0 as a beta release.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Wed, 30 Dec 2026 21:30:00 -0300
+
+nvidia-settings-sync (0.2.4-1) resolute; urgency=medium
+
+  * Show intro and version on status and sync, like the other umbrella tools.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Wed, 30 Dec 2026 21:25:00 -0300
+
+nvidia-settings-sync (0.2.3-1) resolute; urgency=medium
+
+  * Install GTK/Wayland libraries from the same NVIDIA build as the binary.
+  * Compile as the sudo user; keep HTTPS-only downloads and a safer prefix.
+  * Add man pages, CLI tests, and compare driver versions by numeric components.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Wed, 30 Dec 2026 21:20:00 -0300
+
+nvidia-settings-sync (0.2.2-1) resolute; urgency=medium
+
+  * Fall back to /proc when nvidia-smi prints an NVML error.
+  * Keep interpolated values in status and error messages.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Wed, 30 Dec 2026 21:14:00 -0300
+
+nvidia-settings-sync (0.2.1-1) resolute; urgency=medium
+
+  * Normalize driver/settings versions and pin the extracted source dir.
+  * Build tools move from Recommends to Depends for --apply.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Tue, 29 Dec 2026 23:58:00 -0300
+
+nvidia-settings-sync (0.2.0-1) resolute; urgency=medium
+
+  * Implement status and sync (dry-run default; --apply to install).
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 16:00:00 -0300
+
+nvidia-settings-sync (0.1.0-1) resolute; urgency=medium
+
+  * Initial stub. Not for PPA upload yet.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Thu, 24 Dec 2026 12:00:00 -0300

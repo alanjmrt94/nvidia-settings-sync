@@ -1,0 +1,16 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_clean:
+	$(MAKE) clean-build
+
+override_dh_auto_build:
+	@# Script bash; sin compilación
+
+override_dh_auto_install:
+	$(MAKE) install-system DESTDIR=$(CURDIR)/debian/nvidia-settings-sync PREFIX=/usr
+
+override_dh_auto_test:
+	$(MAKE) check

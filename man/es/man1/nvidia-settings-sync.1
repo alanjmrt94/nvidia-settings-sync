@@ -1,0 +1,117 @@
+.TH NVIDIA-SETTINGS-SYNC 1 "Diciembre 2026" "nvidia-settings-sync @VERSION@" "Órdenes de usuario"
+.SH NOMBRE
+nvidia-settings-sync \- alinea nvidia-settings con el driver NVIDIA instalado
+.SH SINOPSIS
+.B nvidia-settings-sync
+[\fIopciones\fR]
+[\fBstatus\fR|\fBsync\fR|\fBautostart\fR|\fBautostart-enable\fR|\fBautostart-disable\fR|\fBsudo-enable\fR|\fBsudo-disable\fR|\fBcleanup\fR|\fBhelp\fR]
+.SH DESCRIPCIÓN
+.B nvidia-settings-sync
+compara la versión del driver NVIDIA con
+.BR nvidia-settings .
+El paquete
+.B nvidia-settings
+de Ubuntu suele quedar atrás respecto del driver.
+.PP
+Sin argumentos ejecuta
+.BR status :
+intro, versión y estado actual.
+.B sync
+es dry-run salvo que se pase
+.BR \-\-apply .
+.SH ÓRDENES
+.TP
+.B status
+Muestra intro, versión y estado compacto: paquete, driver instalado, driver cargado, nvidia-settings y autostart. Si nvidia-settings ya está alineado, no pregunta si mostrar más detalle. Si no, pregunta si instalar ya la versión nueva; el default es sí ([S/n/m]) y m = ver más muestra módulo en disco, NVML y el resto. Si se confirma, pide sudo para ingresar la contraseña e instalar. Siempre valida el autostart: si es válido cierra; si falta o está viejo, pregunta; el default es sí ([S/n]). nvidia-settings alineado se ve en verde, desalineado en rojo; el driver cargado desfasado se ve en amarillo. El reinicio pendiente y el mismatch NVML salen en el resumen compacto. Un wrapper de usuario en ~/.local/bin se quita solo. Las bibliotecas viejas de otra versión se preguntan; si todavía falta reiniciar, se dejan hasta el inicio después del reinicio y ahí se borran.
+.TP
+.B autostart
+Al inicio de sesión, valida si nvidia-settings coincide con el driver instalado. Si no, aplica la actualización sin preguntar. Pensado para correr desde la entrada de autostart del escritorio.
+.TP
+.B autostart-enable
+Activa el autostart al inicio. Pide sudo. Después pregunta si permitir sudo sin contraseña, salvo que se pase
+.BR \-\-nopasswd .
+.TP
+.B autostart-disable
+Quita la entrada de autostart, la copia root, la regla sudo y, si el paquete no está en /usr, el hook de apt.
+.TP
+.B sudo-enable
+Valida la contraseña de sudo y permite que esta tool corra órdenes privilegiadas sin volver a pedirla.
+.TP
+.B sudo-disable
+Quita sudo sin contraseña. Las órdenes privilegiadas vuelven a pedir la clave.
+.TP
+.B cleanup
+Borra bibliotecas viejas de nvidia-settings si ya no hace falta reiniciar.
+.TP
+.B sync
+Arma el plan de alineación. No descarga ni instala salvo
+.BR \-\-apply .
+.TP
+.B help
+Esta ayuda.
+.SH OPCIONES
+.TP
+.B \-\-nopasswd
+Con
+.B autostart-enable
+o
+.BR sudo-enable ,
+activa sudo sin contraseña después de validar la clave.
+.TP
+.B \-\-apply
+Descarga el tarball NVIDIA por HTTPS, verifica el
+.B sha256sum
+publicado, extrae, compila como el usuario que invocó sudo e instala como root.
+También instala
+.BR libnvidia-gtk3.so ,
+la biblioteca Wayland si se compiló, y un wrapper que fuerza XWayland.
+Requiere
+.B sudo
+desde una cuenta de usuario.
+.TP
+.B \-\-dry\-run
+Equivale a
+.B sync
+sin
+.BR \-\-apply .
+.TP
+.B \-y ", " \-\-yes
+No pedir confirmación.
+.TP
+.B \-V ", " \-\-version
+Muestra la versión.
+.TP
+.B \-h ", " \-\-help
+Esta ayuda.
+.SH ENTORNO
+.TP
+.B NVIDIA_SETTINGS_SYNC_PREFIX
+Prefijo de instalación. Default
+.BR /usr/local .
+Tiene que ser una ruta absoluta bajo
+.BR /usr/local ,
+.B /opt
+o
+.BR /tmp .
+Se rechazan prefijos de sistema como
+.BR /usr .
+.TP
+.B UI_LANG
+Idioma de la interfaz:
+.BR auto ,
+.BR es
+o
+.BR en .
+Default
+.B auto
+(locale del sistema).
+.B NVIDIA_SETTINGS_SYNC_LANG
+vale como alias.
+.SH NOTAS
+El checksum se baja del mismo origen HTTPS que el tarball.
+NVIDIA no publica una firma GPG suelta de este archivo.
+.PP
+Queda un respaldo de la instalación local anterior en
+.IR PREFIX/share/nvidia-settings-sync/ .
+.SH VÉASE TAMBIÉN
+.BR nvidia-settings (1)

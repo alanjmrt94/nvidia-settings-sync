@@ -1,0 +1,10 @@
+tar-ignore = .git
+tar-ignore = .github
+tar-ignore = .cursor
+tar-ignore = .vscode
+tar-ignore = .idea
+tar-ignore = dist
+tar-ignore = build
+tar-ignore = INFO.txt
+tar-ignore = scripts/ppa-release-series.sh
+tar-ignore = scripts/build-deb.sh
