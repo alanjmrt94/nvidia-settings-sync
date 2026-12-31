@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Tests de CLI: no descargan ni instalan nvidia-settings.
+# shellcheck disable=SC2016
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

@@ -20,7 +20,6 @@ SUDO_NOPASSWD_FLAG="/usr/local/share/nvidia-settings-sync/sudo-nopasswd"
 AUTOSTART_APT_HOOK="/etc/apt/apt.conf.d/99nvidia-settings-sync"
 CACHE_DIR="/var/cache/nvidia-settings-sync"
 LOCK_FILE="/run/lock/nvidia-settings-sync.lock"
-LOCK_FD=""
 
 detect_ui_lang() {
   local pref="${UI_LANG:-${NVIDIA_SETTINGS_SYNC_LANG:-auto}}"
@@ -457,7 +456,7 @@ versions_compatible() {
 versions_equal() {
   local a="$1" b="$2"
   local -a pa pb
-  local i n max ai bi
+  local i max ai bi
   looks_like_version "$a" && looks_like_version "$b" || return 1
   IFS=. read -r -a pa <<< "$a"
   IFS=. read -r -a pb <<< "$b"
@@ -959,10 +958,10 @@ settings_aligned() {
 }
 
 print_status() {
-  local loaded installed pkg pkgver set target loaded_color="" settings_color=""
+  local loaded installed pkg set target loaded_color="" settings_color=""
   loaded="$(loaded_driver_version || true)"
   installed="$(installed_driver_version || true)"
-  read -r pkg pkgver <<< "$(installed_driver_pkg || true)"
+  read -r pkg _ <<< "$(installed_driver_pkg || true)"
   set="$(settings_version || true)"
   target="$(target_driver_version || true)"
   if [[ -n "$loaded" && -n "$installed" ]] && ! versions_equal "$loaded" "$installed"; then
@@ -1054,7 +1053,11 @@ print_status_more() {
   print_row "$(t label_recommended)" "${rec:-$(t not_detected)}"
   print_row "$(t label_target)" "${target:-$(t not_detected)}"
   print_row "$(t label_bin)" "${path:-$(t none)}"
-  print_row "$(t label_pkg)" "$(apt_settings_installed && t yes || t no)"
+  if apt_settings_installed; then
+    print_row "$(t label_pkg)" "$(t yes)"
+  else
+    print_row "$(t label_pkg)" "$(t no)"
+  fi
   if reboot_pending; then
     pending=1
   fi
@@ -1289,7 +1292,7 @@ prune_backups() {
   local dir="$PREFIX_LOCAL/share/nvidia-settings-sync"
   local -a old
   [[ -d "$dir" ]] || return 0
-  mapfile -t old < <(LC_ALL=C ls -1d "$dir"/backup-* 2>/dev/null | sort)
+  mapfile -t old < <(find "$dir" -maxdepth 1 -type d -name 'backup-*' | LC_ALL=C sort)
   local extra=$(( ${#old[@]} - 3 ))
   local i
   for ((i = 0; i < extra; i++)); do
@@ -1505,9 +1508,11 @@ do_sync() {
     fi
   fi
 
-  say_bold done "$drv"
+  say_bold 'done' "$drv"
   if [[ "$FROM_AUTOSTART" -eq 1 ]]; then
-    notify_user "$(printf -- "$(t notify_ok)" "$drv")"
+    notify_fmt="$(t notify_ok)"
+    # shellcheck disable=SC2059
+    notify_user "$(printf -- "$notify_fmt" "$drv")"
   fi
   maybe_ask_autostart
 }
